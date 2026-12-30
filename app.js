@@ -9,13 +9,14 @@
 
   /* ---------- 常量 ---------- */
 
-  var DEFAULTS = { rice: 346, sweetPotato: 86, potato: 77 };
+  var DEFAULTS = { rice: 346, sweetPotato: 86, potato: 77, taro: 81 };
   var STORAGE_KEY = 'staple-converter:v1';
   var KCAL_LIMITS = { min: 1, max: 900 };
 
   var FOODS = {
     sweetPotato: { name: '红薯', emoji: '🍠' },
-    potato: { name: '土豆', emoji: '🥔' }
+    potato: { name: '土豆', emoji: '🥔' },
+    taro: { name: '芋头' }
   };
 
   var UNITS = {
@@ -38,10 +39,15 @@
 
   var state = {
     food: 'sweetPotato',
-    direction: 'toRice', // 'toRice' 红薯/土豆 → 生米；'toFood' 生米 → 红薯/土豆
+    direction: 'toRice', // 'toRice' 红薯/土豆/芋头 → 生米；'toFood' 生米 → 红薯/土豆/芋头
     unit: 'g',
     input: '200',
-    kcal: { rice: DEFAULTS.rice, sweetPotato: DEFAULTS.sweetPotato, potato: DEFAULTS.potato }
+    kcal: {
+      rice: DEFAULTS.rice,
+      sweetPotato: DEFAULTS.sweetPotato,
+      potato: DEFAULTS.potato,
+      taro: DEFAULTS.taro
+    }
   };
 
   /* ---------- DOM ---------- */
@@ -70,6 +76,7 @@
     kcalRice: $('kcalRice'),
     kcalSweetPotato: $('kcalSweetPotato'),
     kcalPotato: $('kcalPotato'),
+    kcalTaro: $('kcalTaro'),
     settingsError: $('settingsError'),
     resetCoeffsBtn: $('resetCoeffsBtn'),
     installBtn: $('installBtn'),
@@ -184,18 +191,20 @@
 
   function renderTable() {
     var kcal = state.kcal;
-    var key = kcal.rice + '/' + kcal.sweetPotato + '/' + kcal.potato;
+    var key = kcal.rice + '/' + kcal.sweetPotato + '/' + kcal.potato + '/' + kcal.taro;
     if (key === tableKey) return;
     tableKey = key;
 
     var rows = TABLE_WEIGHTS.map(function (weight) {
       var fromSweetPotato = (weight * kcal.sweetPotato) / kcal.rice;
       var fromPotato = (weight * kcal.potato) / kcal.rice;
+      var fromTaro = (weight * kcal.taro) / kcal.rice;
       return (
         '<tr>' +
         '<td>' + weight + ' 克</td>' +
         '<td class="num">' + escapeHtml(formatGrams(fromSweetPotato)) + '<small>克</small></td>' +
         '<td class="num">' + escapeHtml(formatGrams(fromPotato)) + '<small>克</small></td>' +
+        '<td class="num">' + escapeHtml(formatGrams(fromTaro)) + '<small>克</small></td>' +
         '</tr>'
       );
     }).join('');
@@ -345,6 +354,7 @@
     els.kcalRice.value = trimNum(state.kcal.rice, 2);
     els.kcalSweetPotato.value = trimNum(state.kcal.sweetPotato, 2);
     els.kcalPotato.value = trimNum(state.kcal.potato, 2);
+    els.kcalTaro.value = trimNum(state.kcal.taro, 2);
     els.settingsError.hidden = true;
     els.settingsError.textContent = '';
 
@@ -369,9 +379,10 @@
     var next = {
       rice: Number(els.kcalRice.value),
       sweetPotato: Number(els.kcalSweetPotato.value),
-      potato: Number(els.kcalPotato.value)
+      potato: Number(els.kcalPotato.value),
+      taro: Number(els.kcalTaro.value)
     };
-    var labels = { rice: '生米', sweetPotato: '去皮红薯', potato: '去皮土豆' };
+    var labels = { rice: '生米', sweetPotato: '去皮红薯', potato: '去皮土豆', taro: '去皮芋头' };
 
     var keys = Object.keys(next);
     for (var i = 0; i < keys.length; i++) {
@@ -394,6 +405,7 @@
     els.kcalRice.value = String(DEFAULTS.rice);
     els.kcalSweetPotato.value = String(DEFAULTS.sweetPotato);
     els.kcalPotato.value = String(DEFAULTS.potato);
+    els.kcalTaro.value = String(DEFAULTS.taro);
     els.settingsError.hidden = true;
   }
 

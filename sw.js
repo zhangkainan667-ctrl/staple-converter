@@ -1,7 +1,7 @@
 /* 主食换算 · Service Worker
    在线优先：在线时总是取最新文件并更新缓存；离线、弱网或请求失败时回退到缓存。 */
 
-const VERSION = 'staple-converter-v3';
+const VERSION = 'staple-converter-v4';
 const NETWORK_TIMEOUT_MS = 4000;
 
 const ASSETS = [
